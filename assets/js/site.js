@@ -122,3 +122,35 @@
     });
   }
 })();
+
+/* Einwilligung + Google Analytics (lädt erst nach Zustimmung) */
+(function(){
+  "use strict";
+  var id=(document.body.dataset.ga||"").trim();
+  var KEY="vma-consent";
+  function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+  function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  var loaded=false;
+  function loadGA(){
+    if(loaded||!/^G-[A-Z0-9]+$/.test(id))return;loaded=true;
+    var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+    gtag("js",new Date());gtag("config",id);
+  }
+  function clearGA(){
+    document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(/^_ga/.test(n)){var h=location.hostname;["",h,"."+h.replace(/^www\./,"")].forEach(function(d){document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"+(d?";domain="+d:"");});}});
+  }
+  var banner;
+  function show(){
+    if(banner){banner.hidden=false;return;}
+    banner=document.createElement("div");banner.className="consent";banner.setAttribute("role","dialog");banner.setAttribute("aria-label","Cookie-Einstellungen");
+    var dsLink=(document.querySelector('a[href$="datenschutz/"]')||{}).getAttribute?document.querySelector('a[href$="datenschutz/"]').getAttribute("href"):"/datenschutz/";
+    banner.innerHTML='<p>Wir möchten mit Google Analytics anonym auswerten, wie unsere Seite genutzt wird. Dafür setzen wir Cookies nur mit Ihrer Einwilligung. Mehr in der <a href="'+dsLink+'">Datenschutzerklärung</a>.</p><div class="consent-btns"><button type="button" class="btn btn-ghost" data-c="no">Ablehnen</button><button type="button" class="btn btn-dark" data-c="yes">Akzeptieren</button></div>';
+    document.body.appendChild(banner);
+    banner.addEventListener("click",function(e){var c=e.target.getAttribute("data-c");if(!c)return;set(c);banner.hidden=true;if(c==="yes")loadGA();else clearGA();});
+  }
+  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-consent-open]");if(t){e.preventDefault();show();}});
+  if(!id)return;
+  var v=get();
+  if(v==="yes")loadGA();else if(v!=="no")show();
+})();
