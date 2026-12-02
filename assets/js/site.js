@@ -154,3 +154,18 @@
   var v=get();
   if(v==="yes")loadGA();else if(v!=="no")show();
 })();
+
+/* Anfragen als Ereignisse an Google Analytics melden (nur nach Einwilligung aktiv) */
+(function(){
+  "use strict";
+  function track(name,params){if(typeof window.gtag==="function"){window.gtag("event",name,params||{});}}
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
+    var h=a.getAttribute("href")||"";
+    if(h.indexOf("https://wa.me/")===0)track("whatsapp_click",{link_url:location.pathname});
+    else if(h.indexOf("tel:")===0)track("phone_click",{link_url:location.pathname});
+    else if(h.indexOf("mailto:")===0)track("email_click",{link_url:location.pathname});
+  });
+  var f=document.querySelector("#anfrage-form");
+  if(f)f.addEventListener("submit",function(){var w=(new FormData(f).get("weg"))||"whatsapp";track("generate_lead",{method:w});});
+})();
