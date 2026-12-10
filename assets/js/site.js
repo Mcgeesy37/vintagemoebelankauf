@@ -132,10 +132,15 @@
   function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
   var loaded=false;
   function loadGA(){
-    if(loaded||!/^G-[A-Z0-9]+$/.test(id))return;loaded=true;
-    var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);
+    if(loaded)return;
+    var isG=/^G-[A-Z0-9]+$/.test(id),isGT=/^(GTM|GT)-[A-Z0-9]+$/.test(id);
+    if(!isG&&!isGT)return;loaded=true;
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
-    gtag("js",new Date());gtag("config",id);
+    gtag("js",new Date());
+    var s=document.createElement("script");s.async=true;
+    s.src=isG?"https://www.googletagmanager.com/gtag/js?id="+id:"https://www.googletagmanager.com/gtm.js?id="+id;
+    document.head.appendChild(s);
+    if(isG)gtag("config",id);
   }
   function clearGA(){
     document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(/^_ga/.test(n)){var h=location.hostname;["",h,"."+h.replace(/^www\./,"")].forEach(function(d){document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"+(d?";domain="+d:"");});}});
